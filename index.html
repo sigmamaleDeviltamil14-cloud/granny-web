@@ -82,7 +82,7 @@
 <body>
   <div id="overlay">
     <h1>GRANNY</h1>
-    <p id="loadStatus">Downloading 3D House & Granny (43 MB)...</p>
+    <p id="loadStatus">Downloading 3D House & Granny...</p>
     <p><b>Controls:</b> WASD Walk | Shift Sprint | F Flashlight | <b>M</b> Mod Menu</p>
     <button id="playBtn" class="main-btn" disabled>LOADING...</button>
   </div>
@@ -118,8 +118,9 @@
     import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
     import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
-    const HOUSE_URL = 'https://corsproxy.io?' + encodeURIComponent('https://github.com');
-    const GRANNY_URL = 'https://githubusercontent.com';
+    const RAW_HOUSE = 'https://github.com';
+    const HOUSE_URL = 'https://corsproxy.io?' + encodeURIComponent(RAW_HOUSE);
+    const GRANNY_URL = './granny.glb';
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x050505);
@@ -206,11 +207,12 @@
     dracoLoader.setDecoderPath('https://gstatic.com');
     const loader = new GLTFLoader();
     loader.setDRACOLoader(dracoLoader);
-let loadedCount = 0;
-function checkReady() {
-loadedCount++;
+
+    let loadedCount = 0;
+    function checkReady() {
+      loadedCount++;
 if (loadedCount === 2) {
-loadStatus.textContent = "House & Animated Granny Loaded! Ready to play.";
+loadStatus.textContent = "House & Granny Loaded! Ready to play.";
 playBtn.textContent = "PLAY DAY 1";
 playBtn.disabled = false;
 resetPositions();
@@ -224,7 +226,7 @@ checkReady();
 }, (xhr) => {
 if (xhr.total) loadStatus.textContent = Loading House: ${Math.round((xhr.loaded / xhr.total) * 100)}%;
 }, (err) => {
-loadStatus.textContent = "Error loading houseglb-v2.glb from GitHub Release.";
+loadStatus.textContent = "House failed to load. Check F12 console.";
 console.error(err);
 });
 loader.load(GRANNY_URL, (gltf) => {
@@ -240,7 +242,7 @@ mixer.clipAction(gltf.animations[0]).play();
 scene.add(grannyModel);
 checkReady();
 }, undefined, (err) => {
-loadStatus.textContent = "Error loading granny.glb from GitHub.";
+loadStatus.textContent = "Granny failed to load. Check F12 console.";
 console.error(err);
 });
 function resetPositions() {
