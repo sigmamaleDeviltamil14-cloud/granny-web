@@ -41,8 +41,6 @@
       50% { transform: translate(-4px, -4px); }
       100% { transform: translate(4px, -4px); }
     }
-
-    /* FLOATING MOD MENU */
     #modToggleBtn {
       position: fixed; top: 20px; right: 20px; z-index: 25;
       background: #1a0000; color: #ff3333; border: 2px solid #ff0000;
@@ -84,7 +82,7 @@
 <body>
   <div id="overlay">
     <h1>GRANNY</h1>
-    <p id="loadStatus">Loading house.glb and granny.glb...</p>
+    <p id="loadStatus">Downloading 3D House & Granny (43 MB)...</p>
     <p><b>Controls:</b> WASD Walk | Shift Sprint | F Flashlight | <b>M</b> Mod Menu</p>
     <button id="playBtn" class="main-btn" disabled>LOADING...</button>
   </div>
@@ -95,38 +93,16 @@
   </div>
   <div id="crosshair"></div>
 
-  <!-- MOD MENU UI -->
   <button id="modToggleBtn">MOD MENU [M]</button>
   <div id="modMenu">
     <h3>CIBERMOD WEB v1.0</h3>
-    <div class="mod-item">
-      <span>God Mode (Invisible)</span>
-      <input type="checkbox" id="godMode" />
-    </div>
-    <div class="mod-item">
-      <span>Freeze Granny</span>
-      <input type="checkbox" id="freezeGranny" />
-    </div>
-    <div class="mod-item">
-      <span>NoClip (Walk Walls)</span>
-      <input type="checkbox" id="noClip" />
-    </div>
-    <div class="mod-item">
-      <span>Full Bright Vision</span>
-      <input type="checkbox" id="fullBright" />
-    </div>
-    <div class="mod-slider">
-      <span>Player Speed: <b id="pSpeedVal">1.0x</b></span>
-      <input type="range" id="playerSpeed" min="0.5" max="5" step="0.5" value="1" />
-    </div>
-    <div class="mod-slider">
-      <span>Granny Speed: <b id="gSpeedVal">1.0x</b></span>
-      <input type="range" id="grannySpeed" min="0" max="4" step="0.5" value="1" />
-    </div>
-    <div class="mod-slider">
-      <span>Granny Size: <b id="gSizeVal">Normal</b></span>
-      <input type="range" id="grannySize" min="0.3" max="2.5" step="0.1" value="1" />
-    </div>
+    <div class="mod-item"><span>God Mode (Invisible)</span><input type="checkbox" id="godMode" /></div>
+    <div class="mod-item"><span>Freeze Granny</span><input type="checkbox" id="freezeGranny" /></div>
+    <div class="mod-item"><span>NoClip (Walk Walls)</span><input type="checkbox" id="noClip" /></div>
+    <div class="mod-item"><span>Full Bright Vision</span><input type="checkbox" id="fullBright" /></div>
+    <div class="mod-slider"><span>Player Speed: <b id="pSpeedVal">1.0x</b></span><input type="range" id="playerSpeed" min="0.5" max="5" step="0.5" value="1" /></div>
+    <div class="mod-slider"><span>Granny Speed: <b id="gSpeedVal">1.0x</b></span><input type="range" id="grannySpeed" min="0" max="4" step="0.5" value="1" /></div>
+    <div class="mod-slider"><span>Granny Size: <b id="gSizeVal">Normal</b></span><input type="range" id="grannySize" min="0.3" max="2.5" step="0.1" value="1" /></div>
     <button class="mod-action" id="tpGrannyBtn">Teleport Granny to Me</button>
     <button class="mod-action" id="resetPosBtn">Reset Positions</button>
   </div>
@@ -139,31 +115,11 @@
   <script type="module">
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
     import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
-    // Load Real Audio From Your Extracted Folder (auto-checks .wav and .ogg)
-    const audioFolder = './0002_0004_sharedassets0.assets/';
-    function createAutoAudio(baseName, loop = false, vol = 0.5) {
-      const audio = new Audio();
-      audio.loop = loop;
-      audio.volume = vol;
-      audio.src = audioFolder + baseName + '.wav';
-      audio.onerror = () => {
-        if (!audio.src.endsWith('.ogg')) {
-          audio.src = audioFolder + baseName + '.ogg';
-        }
-      };
-      return audio;
-    }
-
-    const menuMusic = createAutoAudio('Menu_458_Menu', true, 0.4);
-    const ambientNoise = createAutoAudio('BackgroundNoice1_475_BackgroundNoice1', true, 0.35);
-    const clickSound = createAutoAudio('ButtonClick_470_ButtonClick', false, 0.6);
-
-    function playClick() {
-      clickSound.currentTime = 0;
-      clickSound.play().catch(() => {});
-    }
+    const HOUSE_URL = 'https://corsproxy.io?' + encodeURIComponent('https://github.com');
+    const GRANNY_URL = 'https://githubusercontent.com';
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x050505);
@@ -191,49 +147,23 @@
     const modMenu = document.getElementById('modMenu');
     const modToggleBtn = document.getElementById('modToggleBtn');
 
-    // Start menu music on first click anywhere
-    window.addEventListener('pointerdown', () => {
-      if (overlay.style.display !== 'none' && menuMusic.paused) {
-        menuMusic.play().catch(() => {});
-      }
-    }, { once: true });
-
     let modMenuOpen = false;
     function toggleModMenu() {
-      playClick();
       modMenuOpen = !modMenuOpen;
       modMenu.style.display = modMenuOpen ? 'block' : 'none';
-      if (modMenuOpen && controls.isLocked) {
-        controls.unlock();
-      } else if (!modMenuOpen && overlay.style.display === 'none') {
-        controls.lock();
-      }
+      if (modMenuOpen && controls.isLocked) controls.unlock();
+      else if (!modMenuOpen && overlay.style.display === 'none') controls.lock();
     }
 
     modToggleBtn.addEventListener('click', toggleModMenu);
-
     playBtn.addEventListener('click', () => {
-      playClick();
-      menuMusic.pause();
-      ambientNoise.play().catch(() => {});
       modMenuOpen = false;
       modMenu.style.display = 'none';
       controls.lock();
     });
+    controls.addEventListener('lock', () => overlay.style.display = 'none');
+    controls.addEventListener('unlock', () => { if (!isCaught && !modMenuOpen) overlay.style.display = 'flex'; });
 
-    controls.addEventListener('lock', () => {
-      overlay.style.display = 'none';
-    });
-
-    controls.addEventListener('unlock', () => {
-      if (!isCaught && !modMenuOpen) {
-        overlay.style.display = 'flex';
-        ambientNoise.pause();
-        menuMusic.play().catch(() => {});
-      }
-    });
-
-    // Mod Menu Controls
     const godModeEl = document.getElementById('godMode');
     const freezeGrannyEl = document.getElementById('freezeGranny');
     const noClipEl = document.getElementById('noClip');
@@ -242,80 +172,76 @@
     const grannySpeedEl = document.getElementById('grannySpeed');
     const grannySizeEl = document.getElementById('grannySize');
 
-    document.querySelectorAll('#modMenu input').forEach(el => {
-      el.addEventListener('change', playClick);
-    });
-
     fullBrightEl.addEventListener('change', () => {
       ambient.intensity = fullBrightEl.checked ? 3.5 : 0.8;
       scene.fog.density = fullBrightEl.checked ? 0.005 : 0.06;
     });
+    playerSpeedEl.addEventListener('input', () => document.getElementById('pSpeedVal').textContent = playerSpeedEl.value + 'x');
+    grannySpeedEl.addEventListener('input', () => document.getElementById('gSpeedVal').textContent = grannySpeedEl.value + 'x');
 
-    playerSpeedEl.addEventListener('input', () => {
-      document.getElementById('pSpeedVal').textContent = playerSpeedEl.value + 'x';
+    let baseGrannyScale = 1;
+    grannySizeEl.addEventListener('input', () => {
+      const mult = parseFloat(grannySizeEl.value);
+      document.getElementById('gSizeVal').textContent = mult === 1 ? 'Normal' : mult + 'x';
+      if (grannyModel) grannyModel.scale.setScalar(baseGrannyScale * mult);
     });
 
-grannySpeedEl.addEventListener('input', () => {
-document.getElementById('gSpeedVal').textContent = grannySpeedEl.value + 'x';
-});
-let baseGrannyScale = 1;
-grannySizeEl.addEventListener('input', () => {
-const mult = parseFloat(grannySizeEl.value);
-document.getElementById('gSizeVal').textContent = mult === 1 ? 'Normal' : mult + 'x';
-if (grannyModel) grannyModel.scale.setScalar(baseGrannyScale * mult);
-});
-document.getElementById('tpGrannyBtn').addEventListener('click', () => {
-playClick();
-if (grannyModel) {
-const dir = new THREE.Vector3();
-camera.getWorldDirection(dir);
-grannyModel.position.copy(camera.position).addScaledVector(dir, 3);
-grannyModel.position.y = camera.position.y - 1.65;
-}
-});
-document.getElementById('resetPosBtn').addEventListener('click', () => {
-playClick();
-resetPositions();
-});
-let day = 1;
-let isCaught = false;
-let houseModel = null;
-let grannyModel = null;
-const colliders = [];
-const raycaster = new THREE.Raycaster();
-const playerStart = new THREE.Vector3(0, 1.7, 0);
-const grannyStart = new THREE.Vector3(5, 0, -8);
-const loader = new GLTFLoader();
+    document.getElementById('tpGrannyBtn').addEventListener('click', () => {
+      if (grannyModel) {
+        const dir = new THREE.Vector3();
+        camera.getWorldDirection(dir);
+        grannyModel.position.copy(camera.position).addScaledVector(dir, 3);
+        grannyModel.position.y = camera.position.y - 1.65;
+      }
+    });
+    document.getElementById('resetPosBtn').addEventListener('click', resetPositions);
+
+    let day = 1, isCaught = false, houseModel = null, grannyModel = null, mixer = null;
+    const colliders = [];
+    const raycaster = new THREE.Raycaster();
+    const playerStart = new THREE.Vector3(0, 1.7, 0);
+    const grannyStart = new THREE.Vector3(5, 0, -8);
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://gstatic.com');
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
 let loadedCount = 0;
 function checkReady() {
 loadedCount++;
 if (loadedCount === 2) {
-loadStatus.textContent = "All models loaded! Ready to play.";
+loadStatus.textContent = "House & Animated Granny Loaded! Ready to play.";
 playBtn.textContent = "PLAY DAY 1";
 playBtn.disabled = false;
 resetPositions();
 }
 }
-loader.load('./house.glb', (gltf) => {
+loader.load(HOUSE_URL, (gltf) => {
 houseModel = gltf.scene;
-houseModel.traverse((child) => {
-if (child.isMesh) colliders.push(child);
-});
+houseModel.traverse((child) => { if (child.isMesh) colliders.push(child); });
 scene.add(houseModel);
 checkReady();
-}, undefined, () => {
-loadStatus.textContent = "Error: Put house.glb inside D:\granny\GrannyWebGame!";
+}, (xhr) => {
+if (xhr.total) loadStatus.textContent = Loading House: ${Math.round((xhr.loaded / xhr.total) * 100)}%;
+}, (err) => {
+loadStatus.textContent = "Error loading houseglb-v2.glb from GitHub Release.";
+console.error(err);
 });
-loader.load('./granny.glb', (gltf) => {
+loader.load(GRANNY_URL, (gltf) => {
 grannyModel = gltf.scene;
 const box = new THREE.Box3().setFromObject(grannyModel);
 const height = box.max.y - box.min.y;
 if (height > 0) baseGrannyScale = 1.75 / height;
 grannyModel.scale.setScalar(baseGrannyScale);
+if (gltf.animations && gltf.animations.length > 0) {
+mixer = new THREE.AnimationMixer(grannyModel);
+mixer.clipAction(gltf.animations[0]).play();
+}
 scene.add(grannyModel);
 checkReady();
-}, undefined, () => {
-loadStatus.textContent = "Error: Put granny.glb inside D:\granny\GrannyWebGame!";
+}, undefined, (err) => {
+loadStatus.textContent = "Error loading granny.glb from GitHub.";
+console.error(err);
 });
 function resetPositions() {
 camera.position.copy(playerStart);
@@ -348,7 +274,6 @@ function triggerCatch() {
 if (isCaught || godModeEl.checked) return;
 isCaught = true;
 controls.unlock();
-ambientNoise.pause();
 playJumpscareSound();
 const jumpscare = document.getElementById('jumpscare');
 const nextDayMsg = document.getElementById('nextDayMsg');
@@ -366,7 +291,6 @@ document.getElementById('dayText').textContent = DAY ${day};
 playBtn.textContent = PLAY DAY ${day};
 resetPositions();
 overlay.style.display = 'flex';
-menuMusic.play().catch(() => {});
 }, 2500);
 }
 const clock = new THREE.Clock();
@@ -374,6 +298,7 @@ const moveDir = new THREE.Vector3();
 function animate() {
 requestAnimationFrame(animate);
 const delta = Math.min(clock.getDelta(), 0.1);
+if (mixer && !freezeGrannyEl.checked) mixer.update(delta);
 if (controls.isLocked && !isCaught) {
 const pMult = parseFloat(playerSpeedEl.value);
 const speed = (keys['ShiftLeft'] ? 5.5 : 3.2) * pMult;
@@ -406,16 +331,10 @@ camera.position.addScaledVector(wishMove, speed * delta);
 if (!noClipEl.checked && colliders.length > 0) {
 raycaster.set(new THREE.Vector3(camera.position.x, camera.position.y + 1, camera.position.z), new THREE.Vector3(0, -1, 0));
 const floorHits = raycaster.intersectObjects(colliders, true);
-if (floorHits.length > 0) {
-camera.position.y = floorHits[0].point.y + 1.65;
-}
+if (floorHits.length > 0) camera.position.y = floorHits[0].point.y + 1.65;
 }
 if (grannyModel && !freezeGrannyEl.checked && !godModeEl.checked) {
-const toPlayer = new THREE.Vector3(
-camera.position.x - grannyModel.position.x,
-0,
-camera.position.z - grannyModel.position.z
-);
+const toPlayer = new THREE.Vector3(camera.position.x - grannyModel.position.x, 0, camera.position.z - grannyModel.position.z);
 const dist = toPlayer.length();
 if (dist < 1.2) {
 triggerCatch();
